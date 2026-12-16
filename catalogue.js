@@ -104,6 +104,7 @@
     relatedViews.replaceChildren(element("strong", "Follow " + (crossRef || "this use case") + " in"),
       ...links.map((candidate) => viewLink(candidate.id, candidate.title, "", true)));
     directoryLinks.forEach((link, id) => { link.href = linkHash(id, crossRef); });
+    document.dispatchEvent(new CustomEvent("calibre:case-context", {detail: crossRef}));
   }
 
   function openView(id, ref, options = {}) {
@@ -157,6 +158,13 @@
   });
   window.addEventListener("popstate", syncLocation);
   window.addEventListener("hashchange", syncLocation);
+  document.addEventListener("calibre:open-view", (event) => {
+    const id = event.detail;
+    if (views.has(id)) openView(id, shareRef(), {push: true, focus: true});
+  });
+  document.addEventListener("calibre:case-context-requested", () => {
+    document.dispatchEvent(new CustomEvent("calibre:case-context", {detail: shareRef()}));
+  });
   document.addEventListener("calibre:station-selected", (event) => {
     const ref = caseRef(event.detail);
     const target = stationHref(ref);

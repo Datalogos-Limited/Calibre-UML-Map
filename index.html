@@ -10,9 +10,10 @@
   <script src="app.js" defer></script>
   <script src="uml-views.js" defer></script>
   <script src="catalogue.js" defer></script>
+  <script src="destinations.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#view-heading">Skip to the views</a>
+  <a class="skip" href="#destinations-heading">Skip to business destinations</a>
   <header class="masthead">
     <div class="masthead-inner">
       <a class="wordmark" href="https://datalogos.co.uk/">Datalogos</a>
@@ -24,10 +25,34 @@
       <div class="intro-inner">
         <p class="project">CALIBRE MAP</p>
         <h1 id="title">Interactive UML Library</h1>
-        <p>Explore 13 model views on the same Tube-style map. Keep your station as you move between views to see the corresponding evidence in Google Drive.</p>
+        <p>Start with a business question or browse the 13 model views. Follow a use-case reference across the maps to find the corresponding sources in Google Drive.</p>
       </div>
     </section>
     <div class="workspace">
+      <section class="destination-map" aria-labelledby="destinations-heading">
+        <div class="destination-header">
+          <div>
+            <h2 id="destinations-heading">Business destinations</h2>
+            <p>Select a destination to see which views answer the question, or select a view to see where it leads.</p>
+          </div>
+          <button id="destination-reset" type="button" disabled>Show all routes</button>
+        </div>
+        <div class="destination-graph-scroll" tabindex="0" aria-label="Scrollable business destinations map">
+          <svg id="destination-network" viewBox="0 0 1080 586" role="group" aria-labelledby="destination-svg-title destination-svg-description">
+            <title id="destination-svg-title">Model views and business destinations</title>
+            <desc id="destination-svg-description">Thirteen model view stations on the left connect by coloured routes to six business destinations on the right. Each view can help answer more than one business question. Each destination brings several views together.</desc>
+          </svg>
+        </div>
+        <div class="destination-legend">
+          <span><i aria-hidden="true"></i>Start with these views</span>
+          <span><i class="supporting-key" aria-hidden="true"></i>Add these views for detail</span>
+        </div>
+        <div id="destination-shortcuts" class="destination-shortcuts" aria-label="Business destination shortcuts"></div>
+        <div id="destination-detail" class="destination-detail" aria-live="polite">
+          <h3>How the documents connect</h3>
+          <p>Views describe the same model from different angles. Where source documents carry a shared use-case ID, follow that ID across views to connect the business task with its design, data, risks and evidence.</p>
+        </div>
+      </section>
       <nav class="view-directory" aria-label="Model views">
         <h2>Model views</h2>
         <div class="view-groups" id="view-groups"></div>

@@ -201,3 +201,50 @@ summary { font-weight: 700; }
 .legend-missing { width: .78rem; height: .78rem; border: 2px dashed #617083; border-radius: 50%; }
 .station.no-sources circle:not(.halo) { stroke-dasharray: 3 3; stroke-width: 3.5; }
 .station-source-note { margin: .36rem 0 .6rem; font-size: .88rem; }
+
+.destination-map { background: var(--white); border: 1px solid #d5dce2; border-radius: .85rem; margin-bottom: 1rem; overflow: hidden; }
+.destination-header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1.08rem 1.18rem .95rem; }
+.destination-header h2 { font: 800 clamp(1.22rem, 2vw, 1.65rem)/1.15 "Aptos Display", Aptos, "Segoe UI", sans-serif; letter-spacing: -.025em; margin: 0 0 .35rem; }
+.destination-header p, .destination-detail p { color: var(--muted); line-height: 1.48; }
+.destination-header button { flex-shrink: 0; }
+.destination-graph-scroll { overflow: auto; border-block: 1px solid var(--silver); background: #f7fafb; }
+#destination-network { display: block; width: max(100%, 56rem); height: auto; max-width: 78rem; margin-inline: auto; }
+.route-column { fill: var(--muted); font-size: 13px; letter-spacing: 1.4px; font-weight: 800; }
+.destination-route { fill: none; stroke-width: 2.1; opacity: .49; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.destination-route.support { stroke-dasharray: 5 5; opacity: .36; }
+.destination-route.destination-join { stroke-width: 3; opacity: .76; }
+.destination-route.route-active { opacity: .94; stroke-width: 3.5; }
+.destination-route.route-muted { opacity: .08; }
+.route-card { cursor: pointer; }
+.route-card rect { fill: white; stroke: #c7d4dd; stroke-width: 1.15; }
+.route-card text { fill: var(--navy); font-size: 15px; font-weight: 700; }
+.route-card .source-number { fill: var(--muted); font-size: 12px; }
+.route-card circle { fill: white; stroke-width: 2.7; }
+.route-view circle { stroke: var(--navy); }
+.route-destination text { font-size: 16px; }
+.route-card[aria-pressed="true"] rect, .route-card.route-related rect { fill: #dff3f1; stroke: #137775; }
+.route-card:hover rect, .route-card:focus rect { stroke: #137775; stroke-width: 2.5; }
+.route-card:focus { outline: none; }
+.destination-legend, .destination-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; padding: .69rem 1.18rem; }
+.destination-legend { color: var(--muted); font-size: .86rem; }
+.destination-legend span { display: inline-flex; align-items: center; gap: .43rem; }
+.destination-legend i { width: 1.5rem; border-top: 3px solid #137775; }
+.destination-legend .supporting-key { border-top-style: dashed; }
+.destination-shortcuts { gap: .38rem; border-top: 1px solid var(--silver); }
+.destination-shortcuts button { min-height: 2.15rem; font-size: .86rem; text-align: left; }
+.destination-shortcuts [aria-pressed="true"] { background: #dff3f1; border-color: #137775; color: #115e5c; }
+.destination-detail { padding: 1rem 1.18rem 1.16rem; background: #f5f9fa; border-top: 1px solid var(--silver); }
+.destination-detail h3 { margin: 0 0 .32rem; font-size: 1.21rem; letter-spacing: -.025em; }
+.destination-detail .destination-context { color: #115e5c; margin-top: .45rem; font-size: .89rem; }
+.destination-recipes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; margin-top: .8rem; }
+.destination-recipes h4 { margin: 0 0 .4rem; font-size: .94rem; }
+.destination-recipes ul, .destination-outcomes { list-style: none; margin: 0; padding: 0; }
+.destination-recipes li, .destination-outcomes li { padding: .49rem 0; border-top: 1px solid #dce6e9; }
+.destination-outcomes { margin-top: .7rem; }
+.destination-view-link, .destination-text-button { color: #115e5c; font-weight: 750; text-underline-offset: .16em; }
+.destination-text-button { border: 0; padding: 0; min-height: 1.6rem; background: transparent; text-align: left; text-decoration: underline; }
+.destination-detail li p { font-size: .91rem; margin-top: .12rem; }
+@media (max-width: 42rem) {
+  .destination-header { align-items: flex-start; flex-direction: column; }
+  .destination-recipes { grid-template-columns: minmax(0, 1fr); }
+}
