@@ -21,6 +21,8 @@ const routes = [
 const stationNodes = new Map();
 const interchangeNodes = [];
 let selected = null;
+let mapView = null;
+let mapRef = "";
 let zoom = 100;
 
 function svgElement(tag, attrs, content) {
@@ -52,7 +54,9 @@ function setFilters() {
   const terms = normalise(search.value).split(" ").filter(Boolean);
   const visible = library.stations.filter((station) => {
     const text = normalise([station.id, station.title, station.role, library.stages[station.stage][0],
-      ...station.tasks.flatMap((task) => [task.ref, task.title, ...task.steps.flatMap((step) => [step.ref, step.title])])
+      ...(mapView?.id === "05"
+        ? station.tasks.flatMap((task) => [task.ref, task.title, ...task.steps.flatMap((step) => [step.ref, step.title])])
+        : stationSources(station.id).flatMap((item) => [item.ref, item.title]))
     ].join(" "));
     return (!role.value || role.value === station.id || (role.value === "UC-10" && station.id === "UC-19")) &&
       (!activity.value || Number(activity.value) === station.stage) &&
@@ -71,7 +75,7 @@ function setFilters() {
     const button = document.createElement("button");
     button.textContent = station.id + " · " + station.title;
     if (selected === station.id) button.setAttribute("aria-current", "true");
-    button.addEventListener("click", () => selectStation(station.id, true));
+    button.addEventListener("click", () => activateStation(station.id));
     item.append(button);
     return item;
   }));
@@ -83,64 +87,138 @@ function setFilters() {
   if (terms.length || role.value || activity.value) byId("station-index").open = true;
 }
 
-function stationFromLocation() {
-  return location.hash.slice(1).toUpperCase();
+function stationHref(id) {
+  return mapView?.id === "05" ? "#" + id.toLowerCase() : "#view-" + (mapView?.id ?? "02") + "/" + id;
 }
 
-function selectStation(id, moveFocus) {
-  const station = library.stations.find((entry) => entry.id === id);
-  if (!station) {
-    selected = null;
-    byId("station-ref").textContent = "USE-CASE LIBRARY";
-    detailsTitle.textContent = "Choose a station";
-    byId("station-info").textContent = "Select a station on the map or use the list below to open its workflows.";
-    stationContent.replaceChildren();
-  } else {
-    selected = id;
-    if (location.hash !== "#" + id.toLowerCase()) history.pushState(null, "", "#" + id.toLowerCase());
-    byId("station-ref").textContent = id + " · " + library.stages[station.stage][0];
-    detailsTitle.textContent = station.title;
-    byId("station-info").textContent = station.role;
-    const list = document.createElement("ol");
-    list.className = "workflow-list";
-    station.tasks.forEach((task) => {
-      const item = document.createElement("li");
-      const link = linkToDrive(task.href, task.title);
-      link.title = task.linkText;
-      if (task.linkText === "Open activity diagram in Drive") link.append(" · activity diagram");
-      if (task.linkText === "Open use-case register") {
-        link.append(" · register");
-        link.setAttribute("aria-label", task.title + " — open the use-case register");
-      }
-      const ref = document.createElement("span");
-      ref.className = "ref";
-      ref.textContent = task.ref;
-      link.prepend(ref);
-      item.append(link);
-      if (task.steps.length) {
-        const nested = document.createElement("details");
-        nested.className = "steps";
-        const summary = document.createElement("summary");
-        summary.textContent = "Explore " + task.steps.length + " task steps";
-        const stepList = document.createElement("ol");
-        task.steps.forEach((step) => {
-          const row = document.createElement("li");
-          row.append(linkToDrive(step.href, step.ref + " · " + step.title));
-          stepList.append(row);
-        });
-        nested.append(summary, stepList);
-        item.append(nested);
-      }
-      list.append(item);
-    });
-    stationContent.replaceChildren(linkToDrive(station.href, "Open use-case folder in Drive", "source-link"), list);
-    if (moveFocus) detailsTitle.focus({preventScroll: false});
+function stationSources(ref) {
+  return (mapView?.items ?? []).filter((item) => item.ref === ref || item.ref.startsWith(ref + "."));
+}
+
+function workflowList(station) {
+  const list = document.createElement("ol");
+  list.className = "workflow-list";
+  station.tasks.forEach((task) => {
+    const item = document.createElement("li");
+    const link = linkToDrive(task.href, task.title);
+    link.title = task.linkText;
+    if (task.linkText === "Open activity diagram in Drive") link.append(" · activity diagram");
+    if (task.linkText === "Open use-case register") {
+      link.append(" · register");
+      link.setAttribute("aria-label", task.title + " — open the use-case register");
+    }
+    const ref = document.createElement("span");
+    ref.className = "ref";
+    ref.textContent = task.ref;
+    link.prepend(ref);
+    item.append(link);
+    if (task.steps.length) {
+      const nested = document.createElement("details");
+      nested.className = "steps";
+      const summary = document.createElement("summary");
+      summary.textContent = "Explore " + task.steps.length + " task steps";
+      const stepList = document.createElement("ol");
+      task.steps.forEach((step) => {
+        const row = document.createElement("li");
+        row.append(linkToDrive(step.href, step.ref + " · " + step.title));
+        stepList.append(row);
+      });
+      nested.append(summary, stepList);
+      item.append(nested);
+    }
+    list.append(item);
+  });
+  return list;
+}
+
+function modelSourceList(station) {
+  let ref = mapRef;
+  let items = stationSources(ref);
+  while (!items.length && ref.includes(".")) {
+    ref = ref.slice(0, ref.lastIndexOf("."));
+    items = stationSources(ref);
   }
-  stationNodes.forEach((node, key) => {
-    node.classList.toggle("selected", selected === key);
-    if (selected === key) node.setAttribute("aria-current", "location");
+  const label = document.createElement("p");
+  label.className = "station-source-note";
+  if (!items.length) {
+    label.textContent = "This station has no matches in the index. Open the view folder in Drive to browse the full collection.";
+    return [label];
+  }
+  label.textContent = ref === mapRef
+    ? (items.length === 1 ? "1 indexed source" : items.length + " indexed sources")
+    : "Showing " + ref + " sources for " + mapRef + ".";
+  const list = document.createElement("ul");
+  list.className = "workflow-list";
+  items.forEach((entry) => {
+    const item = document.createElement("li");
+    const link = linkToDrive(entry.url, entry.title);
+    const type = document.createElement("span");
+    type.className = "ref";
+    type.textContent = entry.ref + " · " + entry.kind;
+    link.prepend(type);
+    item.append(link);
+    list.append(item);
+  });
+  return [label, list];
+}
+
+function renderStation() {
+  const station = library.stations.find((entry) => entry.id === selected);
+  const useCases = mapView.id === "05";
+  if (!station) {
+    byId("station-ref").textContent = mapView.title.toUpperCase();
+    detailsTitle.textContent = "Choose a station";
+    byId("station-info").textContent = useCases
+      ? "Select a station to open its workflow specifications."
+      : "Select a station to open its " + mapView.title + " sources in Drive.";
+    stationContent.replaceChildren();
+    return;
+  }
+  byId("station-ref").textContent = mapRef + " · " + mapView.title;
+  detailsTitle.textContent = station.title;
+  byId("station-info").textContent = library.stages[station.stage][0];
+  const follow = document.createElement("button");
+  follow.type = "button";
+  follow.id = "follow-case";
+  follow.textContent = "Follow " + mapRef + " across views";
+  follow.addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent("calibre:follow-case", {detail: mapRef}));
+  });
+  const folder = linkToDrive(useCases ? station.href : mapView.url,
+    useCases ? "Open use-case folder in Drive" : "Open " + mapView.title + " folder", "source-link");
+  const entries = useCases ? [workflowList(station)] : modelSourceList(station);
+  stationContent.replaceChildren(folder, follow, ...entries);
+}
+
+function activateStation(id) {
+  document.dispatchEvent(new CustomEvent("calibre:station-selected", {detail: id}));
+  detailsTitle.focus();
+}
+
+function configureMap(view, ref) {
+  if (mapView?.id !== view.id) search.value = "";
+  mapView = view;
+  mapRef = ref;
+  selected = ref.slice(0, 5) || null;
+  const useCases = view.id === "05";
+  byId("map-heading").textContent = useCases ? "Transaction map" : view.title + " map";
+  byId("network-title").textContent = "Calibre MAP · " + view.title + " Tube map";
+  byId("network-desc").textContent = "Nineteen selectable use-case stations. Use Tab and Enter to open sources for the " + view.title + ".";
+  byId("map-search-label").textContent = useCases ? "Find a use case or task" : "Find a station or source";
+  search.placeholder = useCases ? "Search UC-01, approve offer…" : "Search a case, role or source title…";
+  byId("missing-key").hidden = useCases;
+  stationNodes.forEach((node, id) => {
+    const station = library.stations.find((entry) => entry.id === id);
+    const count = stationSources(id).length;
+    node.setAttribute("href", stationHref(id));
+    node.setAttribute("aria-label", id + " · " + station.role +
+      (useCases ? "" : " · " + count + (count === 1 ? " indexed source" : " indexed sources")));
+    node.classList.toggle("no-sources", !useCases && count === 0);
+    node.classList.toggle("selected", selected === id);
+    if (selected === id) node.setAttribute("aria-current", "location");
     else node.removeAttribute("aria-current");
   });
+  renderStation();
   setFilters();
 }
 
@@ -179,7 +257,7 @@ function drawMap() {
   });
   library.stations.forEach((station) => {
     const node = svgElement("a", {
-      class: "station s" + station.stage, href: "#" + station.id.toLowerCase(),
+      class: "station s" + station.stage, href: stationHref(station.id),
       "aria-label": station.id + " · " + station.role, transform: "translate(" + station.x + " " + station.y + ")"
     });
     node.append(svgElement("circle", {r: 18, class: "halo"}));
@@ -189,7 +267,7 @@ function drawMap() {
     node.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      selectStation(station.id, true);
+      activateStation(station.id);
     });
     svg.append(node);
     stationNodes.set(station.id, node);
@@ -198,7 +276,7 @@ function drawMap() {
 
 function setZoom(value) {
   const oldWidth = svg.getBoundingClientRect().width;
-  const centre = (mapScroll.scrollLeft + mapScroll.clientWidth / 2) / oldWidth;
+  const centre = oldWidth ? (mapScroll.scrollLeft + mapScroll.clientWidth / 2) / oldWidth : 0.5;
   zoom = Math.min(175, Math.max(100, value));
   svg.style.width = "max(" + zoom + "%, " + (48 * zoom / 100) + "rem)";
   mapScroll.scrollLeft = centre * svg.getBoundingClientRect().width - mapScroll.clientWidth / 2;
@@ -219,7 +297,5 @@ activity.addEventListener("change", setFilters);
 byId("zoom-out").addEventListener("click", () => setZoom(zoom - 25));
 byId("zoom-in").addEventListener("click", () => setZoom(zoom + 25));
 byId("zoom-reset").addEventListener("click", () => setZoom(100));
-window.addEventListener("popstate", () => selectStation(stationFromLocation(), false));
 drawMap();
 setZoom(100);
-selectStation(stationFromLocation(), false);
