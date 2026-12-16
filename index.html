@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Calibre MAP Unified Model through an interactive network of use-case stations.">
+  <title>Calibre MAP · Interactive UML Library</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#map-heading">Skip to the map</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="https://datalogos.co.uk/">Datalogos</a>
+      <a class="drive-link" id="drive-library" href="https://drive.google.com/drive/folders/17nSyoTcoNusQa8bdbcV1gLgoLUaVHGjm" target="_blank" rel="noopener noreferrer">Open Drive library<span aria-hidden="true"> ↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-inner">
+        <p class="project">CALIBRE MAP</p>
+        <h1 id="title">Interactive UML Library</h1>
+        <p>Follow the transaction line. Select a station to explore its workflows and open the source documents in Google Drive.</p>
+      </div>
+    </section>
+    <div class="workspace">
+      <form class="filters" id="filters" role="search" aria-label="Find a station">
+        <label class="search-label">Find a use case or task
+          <input id="search" type="search" placeholder="Search UC-01, approve offer…" autocomplete="off">
+        </label>
+        <label>Role <select id="role"><option value="">All roles</option></select></label>
+        <label>Activity <select id="activity"><option value="">All activities</option></select></label>
+        <button id="reset" type="reset">Clear filters</button>
+      </form>
+      <div class="workspace-grid">
+        <section class="map-card" aria-labelledby="map-heading">
+          <div class="map-header">
+            <div><h2 id="map-heading">Transaction map</h2><p id="match-count" role="status" aria-live="polite">19 stations</p></div>
+            <div class="zoom" aria-label="Map zoom">
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">100%</button>
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="map-scroll" id="map-scroll" tabindex="0" aria-label="Scrollable map">
+            <svg id="network" viewBox="0 0 1280 672" role="group" aria-labelledby="network-title network-desc">
+              <title id="network-title">Calibre MAP Tube-style transaction map</title>
+              <desc id="network-desc">Six transaction interchanges connect nineteen selectable use-case stations. Use Tab to choose a station and Enter to open its workflows.</desc>
+              <defs>
+                <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#E9EDF1"/></pattern>
+              </defs>
+              <rect width="1280" height="672" fill="url(#map-grid)"/>
+            </svg>
+          </div>
+          <div class="map-footer">
+            <div class="legend" aria-label="Map legend">
+              <span><i class="legend-line"></i>Transaction line</span>
+              <span><i class="legend-ring"></i>Interchange</span>
+              <span><i class="legend-station"></i>Use-case station</span>
+              <span><i class="legend-dash"></i>Across the transaction</span>
+            </div>
+            <p class="scroll-hint">Swipe to explore the map.</p>
+          </div>
+        </section>
+        <aside class="details" aria-labelledby="details-title">
+          <p id="station-ref" class="station-ref">USE-CASE LIBRARY</p>
+          <h2 id="details-title" tabindex="-1">Choose a station</h2>
+          <p id="station-info">Select a station on the map or use the list below to open its workflows.</p>
+          <div id="station-content"></div>
+          <details id="station-index">
+            <summary>Browse stations</summary>
+            <ul id="results"></ul>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <span>Calibre MAP · Unified Model</span>
+    <a href="https://docs.google.com/document/d/1326CshrNC6NiqBCLjnWjUPCYifmvWUKKal6RS2i9yVs/edit" target="_blank" rel="noopener noreferrer">Use-case register in Drive</a>
+  </footer>
+  <noscript><p class="noscript">Enable JavaScript to use the interactive map. The Google Drive library link is available above.</p></noscript>
+</body>
+</html>
